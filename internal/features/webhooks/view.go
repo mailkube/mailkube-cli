@@ -99,7 +99,7 @@ func badge(eventType string, glyphs output.Glyphs) string {
 	case mailkube.EventTypeEmailBounced, mailkube.EventTypeEmailFailed:
 		return glyphs.Cross
 	case mailkube.EventTypeEmailDeliveryDelayed, mailkube.EventTypeEmailSuppressed,
-		mailkube.EventTypeDomainStatus, mailkube.EventTypeWebhookStatus:
+		mailkube.EventTypeEmailComplained, mailkube.EventTypeDomainStatus, mailkube.EventTypeWebhookStatus:
 		return glyphs.Warn
 	default:
 		return glyphs.OK
@@ -132,7 +132,7 @@ type detail struct {
 //
 // Three functions rather than one switch, split along the shapes the payloads actually have: an
 // outcome for one recipient, an event about a message as a whole, and an event about neither.
-// A single switch over all eleven types would read as one thing while doing three.
+// A single switch over all twelve types would read as one thing while doing three.
 func detailOf(data any) detail {
 	if d, ok := outcomeDetail(data); ok {
 		return d
@@ -154,6 +154,8 @@ func outcomeDetail(data any) (detail, bool) {
 		return detail{emailID: d.EmailID, who: d.Bounce.Recipient, code: d.Bounce.Code, reason: d.Bounce.Reason}, true
 	case *mailkube.DelayedData:
 		return detail{emailID: d.EmailID, who: d.Delay.Recipient, code: d.Delay.Code, reason: d.Delay.Reason}, true
+	case *mailkube.ComplainedData:
+		return detail{emailID: d.EmailID, who: d.Complaint.Recipient, reason: d.Complaint.Provider}, true
 	case *mailkube.SuppressedData:
 		return detail{emailID: d.EmailID, who: strings.Join(d.Suppression.Recipients, ", ")}, true
 	default:

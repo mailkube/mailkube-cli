@@ -71,6 +71,11 @@ func renderings() map[string]rendering {
 				`"timestamp":"2026-08-15T14:00:00Z","link":"https://acme.example/offer"}}`,
 			says: []string{"alice@example.com", "https://acme.example/offer"},
 		},
+		mailkube.EventTypeEmailComplained: {
+			data: `{` + message + `,"complaint":{"recipient":"alice@example.com","timestamp":"2026-10-15T08:30:00.000Z",` +
+				`"feedback_type":"abuse","provider":"yahoo.com"}}`,
+			says: []string{"alice@example.com", "yahoo.com"},
+		},
 		mailkube.EventTypeDomainStatus: {
 			// No message context at all: this event is about a domain, so the column that
 			// usually carries a recipient carries the domain instead.
